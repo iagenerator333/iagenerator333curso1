@@ -1,0 +1,335 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { CreditCard, Smartphone, Upload, Check, AlertCircle } from 'lucide-react';
+import { useBCVRate } from '../../lib/bcvRate';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent } from '@/components/ui/card';
+import Header from '@/components/layout/header';
+import Footer from '@/components/layout/footer';
+
+interface PaymentMethod {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+  details: string;
+  instructions: string[];
+}
+
+const PaymentMethodsPage: React.FC = () => {
+  const [selectedMethod, setSelectedMethod] = useState<string>('');
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [courseId, setCourseId] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [message, setMessage] = useState<string>('');
+  const { formatPrice } = useBCVRate();
+  const { toast } = useToast();
+
+  const paymentMethods: PaymentMethod[] = [
+    {
+      id: 'pago-movil-venezuela',
+      name: 'Pago Móvil - Banco de Venezuela',
+      icon: <Smartphone className="w-6 h-6" />,
+      details: 'Banco: 0102 | C.I: 17743544 | Teléfono: 04149225487',
+      instructions: [
+        'Realiza la transferencia por el monto exacto del curso',
+        'Toma captura del comprobante',
+        'Sube la imagen del comprobante aquí',
+        'Recibirás acceso en máximo 24 horas'
+      ]
+    },
+    {
+      id: 'pago-movil-tesoro',
+      name: 'Pago Móvil - Banco del Tesoro',
+      icon: <Smartphone className="w-6 h-6" />,
+      details: 'Banco: 0163 | C.I: 17743544 | Teléfono: 04149225487',
+      instructions: [
+        'Realiza la transferencia por el monto exacto del curso',
+        'Toma captura del comprobante',
+        'Sube la imagen del comprobante aquí',
+        'Recibirás acceso en máximo 24 horas'
+      ]
+    },
+    {
+      id: 'binance',
+      name: 'Binance Pay',
+      icon: <CreditCard className="w-6 h-6" />,
+      details: 'ID: iagenerator333 | Email: iagenerator333@gmail.com',
+      instructions: [
+        'Envía el pago en USDT por el valor del curso',
+        'Usa la red TRC20 para menores comisiones',
+        'Toma captura del comprobante de envío',
+        'Sube la imagen del comprobante aquí'
+      ]
+    },
+    {
+      id: 'airtm',
+      name: 'AirTM',
+      icon: <CreditCard className="w-6 h-6" />,
+      details: 'Usuario: @iagenerator333',
+      instructions: [
+        'Envía el pago en USD por el valor del curso',
+        'Usa el usuario @iagenerator333',
+        'Toma captura del comprobante',
+        'Sube la imagen del comprobante aquí'
+      ]
+    }
+  ];
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setUploadedFile(file);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedMethod || !uploadedFile || !email || !courseId) {
+      toast({
+        title: 'Error',
+        description: 'Por favor completa todos los campos requeridos',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    // Here you would handle the form submission
+    console.log({
+      paymentMethod: selectedMethod,
+      file: uploadedFile,
+      email,
+      courseId,
+      message
+    });
+    
+    toast({
+      title: '¡Comprobante enviado!',
+      description: 'Te contactaremos pronto para activar tu curso.',
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Header />
+      <main className="pt-24">
+        <div className="container mx-auto px-4 py-12">
+          {/* Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-center mb-16"
+          >
+            <h1 className="text-5xl font-bold font-headline mb-4">
+              Métodos de Pago
+            </h1>
+            <p className="text-muted-foreground text-xl max-w-2xl mx-auto">
+              Elige tu método de pago preferido y sube tu comprobante para activar tu curso
+            </p>
+          </motion.div>
+
+          <div className="max-w-4xl mx-auto">
+            {/* Payment Methods */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="mb-12"
+            >
+              <h2 className="text-2xl font-bold font-headline mb-6">Selecciona tu método de pago</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {paymentMethods.map((method) => (
+                  <div
+                    key={method.id}
+                    onClick={() => setSelectedMethod(method.id)}
+                    className={`bg-card border rounded-xl p-6 cursor-pointer transition-all hover:scale-105 ${
+                      selectedMethod === method.id
+                        ? 'border-primary ring-2 ring-primary'
+                        : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-4 mb-4">
+                      <div className={`p-3 rounded-lg ${
+                        selectedMethod === method.id
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted text-muted-foreground'
+                      }`}>
+                        {method.icon}
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-card-foreground">{method.name}</h3>
+                        <p className="text-muted-foreground text-sm">{method.details}</p>
+                      </div>
+                      {selectedMethod === method.id && (
+                        <Check className="w-6 h-6 text-green-500 ml-auto" />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Instructions */}
+            {selectedMethod && (
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+                className="mb-12"
+              >
+                <div className="bg-primary/10 border border-primary/30 rounded-xl p-6">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <AlertCircle className="w-6 h-6 text-primary" />
+                    <h3 className="text-foreground font-semibold">Instrucciones de Pago</h3>
+                  </div>
+                  <ul className="space-y-2">
+                    {paymentMethods.find(m => m.id === selectedMethod)?.instructions.map((instruction, index) => (
+                      <li key={index} className="text-muted-foreground flex items-start space-x-2">
+                        <span className="text-primary font-bold">{index + 1}.</span>
+                        <span>{instruction}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Upload Form */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+            >
+              <Card>
+                <CardContent className="p-8">
+                  <h2 className="text-2xl font-bold font-headline mb-6">Enviar Comprobante</h2>
+                  
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block font-medium mb-2">
+                          Email *
+                        </label>
+                        <Input
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="tu@email.com"
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-medium mb-2">
+                          Curso a Comprar *
+                        </label>
+                        <Select value={courseId} onValueChange={setCourseId} required>
+                           <SelectTrigger>
+                              <SelectValue placeholder="Selecciona un curso"/>
+                           </SelectTrigger>
+                           <SelectContent>
+                              <SelectItem value="chatgpt">Domina ChatGPT desde Cero - {formatPrice(10).formatted}</SelectItem>
+                              <SelectItem value="video-ia">Generación de Videos con IA - {formatPrice(20).formatted}</SelectItem>
+                              <SelectItem value="midjourney">Imágenes con Midjourney - {formatPrice(10).formatted}</SelectItem>
+                              <SelectItem value="gemini">Gemini Pro - {formatPrice(30).formatted}</SelectItem>
+                           </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-medium mb-2">
+                        Subir Comprobante *
+                      </label>
+                      <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary transition-colors">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileUpload}
+                          className="hidden"
+                          id="file-upload"
+                          required
+                        />
+                        <label htmlFor="file-upload" className="cursor-pointer">
+                          <Upload className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                          {uploadedFile ? (
+                            <div>
+                              <p className="text-green-500 font-semibold mb-2">
+                                ✓ Archivo subido: {uploadedFile.name}
+                              </p>
+                              <p className="text-muted-foreground text-sm">
+                                Haz clic para cambiar el archivo
+                              </p>
+                            </div>
+                          ) : (
+                            <div>
+                              <p className="text-foreground font-semibold mb-2">
+                                Haz clic para subir tu comprobante
+                              </p>
+                              <p className="text-muted-foreground text-sm">
+                                PNG, JPG hasta 10MB
+                              </p>
+                            </div>
+                          )}
+                        </label>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-medium mb-2">
+                        Mensaje Adicional (Opcional)
+                      </label>
+                      <Textarea
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        rows={4}
+                        placeholder="Cualquier información adicional sobre tu pago..."
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      className="w-full bg-accent hover:bg-accent/90 text-accent-foreground transition-all transform hover:scale-105 font-semibold text-lg"
+                      size="lg"
+                    >
+                      Enviar Comprobante
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Important Notes */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="mt-12"
+            >
+              <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-6">
+                <h3 className="text-yellow-400 font-semibold mb-4 flex items-center space-x-2">
+                  <AlertCircle className="w-5 h-5" />
+                  <span>Notas Importantes</span>
+                </h3>
+                <ul className="text-muted-foreground space-y-2 text-sm">
+                  <li>• Los pagos se procesan manualmente en un máximo de 24 horas</li>
+                  <li>• Asegúrate de enviar el monto exacto del curso</li>
+                  <li>• El comprobante debe ser legible y mostrar todos los datos</li>
+                  <li>• Te contactaremos al email proporcionado para confirmar el acceso</li>
+                  <li>• Si tienes dudas, escríbenos a WhatsApp: +58 04149225487</li>
+                </ul>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default PaymentMethodsPage;
